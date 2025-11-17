@@ -28,6 +28,7 @@ public class HelloApplication extends Application {
         stage.setHeight(550);
         stage.setOnCloseRequest(e -> {
             fechar();
+            e.consume();
         });
 
         //bloquear o redimenssionamento da janela
