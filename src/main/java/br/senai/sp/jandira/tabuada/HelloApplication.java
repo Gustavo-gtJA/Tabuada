@@ -1,19 +1,18 @@
 package br.senai.sp.jandira.tabuada;
 
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.util.Optional;
 
 public class HelloApplication extends Application {
 
@@ -24,10 +23,15 @@ public class HelloApplication extends Application {
 
     @Override
     public void start(Stage stage) throws IOException {
-
         //Definir o tamanho da tela (Stage)
-        stage.setWidth(500);
-        stage.setHeight(500);
+        //stage.setWidth(500);
+        stage.setHeight(550);
+        stage.setOnCloseRequest(e -> {
+            fechar();
+        });
+
+        //bloquear o redimenssionamento da janela
+        stage.setResizable(false);
 
         //Componente principal
         VBox root = new VBox();
@@ -52,6 +56,9 @@ public class HelloApplication extends Application {
 
         //criar o multiplicando
         GridPane gridFormulario = new GridPane();
+        gridFormulario.setPadding(new Insets(20));
+        gridFormulario.setVgap(10);
+        gridFormulario.setHgap(10);
         Label labelMultiplicando = new Label("Multiplicando");
         textFieldMultiplicando = new TextField();
 
@@ -71,20 +78,34 @@ public class HelloApplication extends Application {
 
         //Criando os botões
         HBox painelDeButoes = new HBox();
+        painelDeButoes.setPadding(new Insets(0, 20, 20, 20));
+        painelDeButoes.setSpacing(10);
         Button buttonCalcular = new Button("Calcular");
+        buttonCalcular.setPrefWidth(80);
         buttonCalcular.setOnAction(event -> {
             calcularTabuada();
 
         });
 
         Button buttonLimpar = new Button("Limpar");
+        buttonLimpar.setPrefWidth(70);
+        buttonLimpar.setOnAction(click -> {
+           limparFormulario();
+        });
+
         Button buttonSair = new Button("Sair");
+        buttonSair.setPrefWidth(70);
+        buttonSair.setOnAction(click -> {
+            fechar();
+
+        });
 
         //Adiconando os botões ao Hbox
         painelDeButoes.getChildren().addAll(buttonCalcular, buttonLimpar, buttonSair);
 
         //Adicionar um componente listView
         VBox boxresultado = new VBox();
+        boxresultado.setPadding(new Insets(10, 10, 10, 10));
         Label labelResultado = new Label("Resultado");
         labelResultado.setStyle("-fx-text-fill: blue; -fx-font-size: 18; -fx-font-weight: bold");
 
@@ -98,18 +119,6 @@ public class HelloApplication extends Application {
 
 
 
-
-        //Setando interação dos botões
-        buttonLimpar.setOnAction(click -> {
-            textFieldMultiplicando.setText("");
-            textFieldMenorMultiplicador.setText("");
-            textFieldMaiorMultiplicador.setText("");
-            textFieldMultiplicando.requestFocus();
-        });
-
-        buttonSair.setOnAction(click -> {
-           System.exit(0);
-        });
 
 
 
@@ -127,6 +136,26 @@ public class HelloApplication extends Application {
         stage.show();
 
 
+    }
+    public void limparFormulario(){
+        textFieldMultiplicando.setText("");
+        textFieldMenorMultiplicador.setText("");
+        textFieldMaiorMultiplicador.setText("");
+        listaTabuada.getItems().clear();
+        textFieldMultiplicando.requestFocus();
+    }
+
+    public void fechar(){
+        Alert alertaFechar = new Alert(
+                Alert.AlertType.CONFIRMATION,
+                "Confirna a saida do sistema?",
+                ButtonType.YES,
+                ButtonType.NO
+                );
+       Optional<ButtonType> resposta = alertaFechar.showAndWait();
+       if(resposta.isPresent() && resposta.get() == ButtonType.YES){
+           Platform.exit();
+       }
     }
     public void calcularTabuada() {
 
